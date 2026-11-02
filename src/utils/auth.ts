@@ -92,3 +92,27 @@ export async function GetUserProfileBySlackId(
     value: userRow,
   };
 }
+
+export const SESSION_COOKIE = "hackrail_token";
+export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 1 week ig?
+
+// samesite lax stops other sites from sending the session cookie on POSTs
+export function SessionCookieOptions(maxAge: number = SESSION_MAX_AGE) {
+  return {
+    path: "/",
+    httpOnly: true,
+    secure: import.meta.env.PROD,
+    sameSite: "lax" as const,
+    maxAge,
+  };
+}
+
+export function GetTokenCreatedAt(token: string): Date | null {
+  const row = db
+    .select({ createdAt: tokens.createdAt })
+    .from(tokens)
+    .where(eq(tokens.token, hashToken(token)))
+    .get();
+
+  return row?.createdAt ?? null;
+}

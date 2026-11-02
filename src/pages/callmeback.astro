@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import { Login } from "../utils/hackclub";
+import { SESSION_COOKIE, SessionCookieOptions } from "../utils/auth";
 
 // get the url params
 const code = Astro.url.searchParams.get("code");
@@ -19,11 +20,7 @@ if (!loginResult.ok) {
     );
 } else {
     // save the token to cookies :3
-    Astro.cookies.set("hackrail_token", loginResult.value, {
-        httpOnly: true,
-        secure: import.meta.env.PROD,
-        maxAge: 60 * 60 * 24 * 7, // 1 week ig?
-    });
+    Astro.cookies.set(SESSION_COOKIE, loginResult.value, SessionCookieOptions());
     return Astro.redirect("/station/home");
 }
 ---
