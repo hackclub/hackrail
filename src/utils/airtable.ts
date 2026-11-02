@@ -24,7 +24,6 @@ const FIELDS = {
   zipCode: "fldzRW6IJXWVgxsLn",
   birthday: "fldI6GEqFsKP9ktJe",
   overrideHours: "fldUcZKXXc5FaK2rk",
-  overrideHoursJustification: "fld2AKj7F8Wtku6Pg",
   hackatimeProjects: "fldLBEb2QIvSiWAbb",
   hackatimeId: "fld6DeCgjrXpFc8E9",
   lapseLinks: "fld33TMdp0eABVjzZ",
@@ -57,7 +56,6 @@ const REQUIRED_FOR_UNIFIED: [keyof typeof FIELDS, string][] = [
   ["zipCode", "ZIP / Postal Code"],
   ["birthday", "Birthday"],
   ["overrideHours", "Override Hours Spent"],
-  ["overrideHoursJustification", "Override Hours Spent Justification"],
 ];
 
 async function BuildAirtableFields(projectId: number) {
@@ -100,9 +98,6 @@ async function BuildAirtableFields(projectId: number) {
     [FIELDS.zipCode]: orNull(user.zipCode),
     [FIELDS.birthday]: orNull(user.birthdate),
     [FIELDS.overrideHours]: approval?.hours ?? null,
-    [FIELDS.overrideHoursJustification]: orNull(
-      justification.hours_reasoning || approval?.data.auditNote,
-    ),
     [FIELDS.hackatimeProjects]: orNull(
       justification.hackatime_projects || hackatimeNames,
     ),
@@ -113,6 +108,7 @@ async function BuildAirtableFields(projectId: number) {
     [FIELDS.alternateTracking]: orNull(justification.time_evidence),
     [FIELDS.additional]: orNull(
       [
+        justification.hours_reasoning || approval?.data.auditNote,
         project.updateStartedAt &&
           `Project update, hours only count from ${project.updateStartedAt.toISOString().slice(0, 10)}: ${project.updateDescription}`,
         justification.additional_justification,
