@@ -99,7 +99,7 @@ export const orders = sqliteTable("orders", {
   optionId: text("option_id").notNull(),
   quantity: real("quantity").notNull(), // can be fractional for some items, 1 or multiple if stackable
   totalPrice: real("total_price").notNull(),
-  status: text("status").notNull().default("processing"), // processing, error, shipped
+  status: text("status").notNull().default("processing"), // processing, fulfilled, refunded, error
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),

@@ -71,3 +71,35 @@ h2 {
     gap: 0.5rem;
     align-items: start;
 }
+
+.order-title {
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.form-order-action input,
+.form-order-action textarea {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: none;
+    background-color: var(--bg-inset);
+    color: var(--fg);
+    font-family: system-ui, sans-serif;
+    font-size: 1rem;
+}
+
+.form-order-action input:focus,
+.form-order-action textarea:focus {
+    outline: none;
+    border-color: var(--green);
+}
+
+.form-order-action textarea {
+    min-height: 4rem;
+    resize: vertical;
+}

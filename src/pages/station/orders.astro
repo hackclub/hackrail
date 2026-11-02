@@ -107,7 +107,7 @@ orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
                                     class={`order-chip ${
                                         order.status === "processing"
                                             ? "warnbg"
-                                            : order.status === "shipped"
+                                            : order.status === "fulfilled"
                                               ? "greenbg"
                                               : order.status === "delivered"
                                                 ? "primarybg"

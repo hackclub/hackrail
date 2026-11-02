@@ -1,0 +1,161 @@
+---
+import Modal from "../../../components/Modal.astro";
+import BaseLayout from "../../../layouts/base.astro";
+import "../../../styles/admin.css";
+import { GetOrders } from "../../../utils/orders";
+
+const orders = await GetOrders();
+
+// get error from cookies
+const error = Astro.cookies.get("flash_error")?.value;
+if (error) {
+    Astro.cookies.delete("flash_error", { path: "/" });
+}
+---
+
+<BaseLayout title="Orders" hideFooter={true}>
+    {error && (
+        <div
+            class="surface dangerbg"
+            style="width: 100%; border-radius: 0; padding: 1rem; margin-bottom: 1rem;"
+        >
+            <p>{error}</p>
+        </div>
+    )}
+    <div class="content">
+        <a class="button" href="/admin">
+            back to admin
+        </a>
+        <h1 class="order-title">Orders (unfulfilled, oldest first)</h1>
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>User</th>
+                    <th>Item</th>
+                    <th>Option</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {orders
+                    .filter((order) => order.status === "processing")
+                    .sort(
+                        (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
+                    )
+                    .map((order) => (
+                        <tr>
+                            <td>{order.id}</td>
+                            <td>
+                                <a
+                                    class="button"
+                                    href={`/admin/user/${order.slackId}`}
+                                >
+                                    View user
+                                </a>
+                            </td>
+                            <td>{order.itemId}</td>
+                            <td>{order.optionId}</td>
+                            <td>{order.quantity}</td>
+                            <td>{order.status}</td>
+                            <td>
+                                <button
+                                    class="button warnbg"
+                                    data-action={`/admin/order/${order.id}`}
+                                    data-title={`Fulfill order ${order.id}`}
+                                >
+                                    Fulfill
+                                </button>
+                                <button
+                                    class="button dangerbg"
+                                    data-action={`/admin/order/${order.id}/cancel`}
+                                    data-title={`Refund order ${order.id}`}
+                                >
+                                    Refund
+                                </button>
+                            </td>
+                        </tr>
+                    ))}
+            </tbody>
+        </table>
+
+        <h1 class="order-title">Orders (everything else, most recent first)</h1>
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>User</th>
+                    <th>Item</th>
+                    <th>Option</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {orders
+                    .filter((order) => order.status !== "processing")
+                    .sort(
+                        (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+                    )
+                    .map((order) => (
+                        <tr>
+                            <td>{order.id}</td>
+                            <td>
+                                <a
+                                    class="button"
+                                    href={`/admin/user/${order.slackId}`}
+                                >
+                                    View user
+                                </a>
+                            </td>
+                            <td>{order.itemId}</td>
+                            <td>{order.optionId}</td>
+                            <td>{order.quantity}</td>
+                            <td>{order.status}</td>
+                        </tr>
+                    ))}
+            </tbody>
+        </table>
+        <Modal id="reason-modal">
+            <form method="post" class="column gap form-order-action">
+                <h2></h2>
+                <textarea
+                    name="reason"
+                    placeholder="reason"
+                    required
+                ></textarea>
+                <div class="row smolgap">
+                    <button class="button" formmethod="dialog" formnovalidate>
+                        cancel
+                    </button>
+                    <button class="button" type="submit">
+                        confirm
+                    </button>
+                </div>
+            </form>
+        </Modal>
+
+        <script>
+            const dialog = document.getElementById(
+                "reason-modal",
+            ) as HTMLDialogElement;
+            const form = dialog.querySelector("form")!;
+            document
+                .querySelectorAll<HTMLButtonElement>("[data-action]")
+                .forEach((btn) =>
+                    btn.addEventListener("click", () => {
+                        form.action = btn.dataset.action!;
+                        dialog.querySelector("h2")!.textContent =
+                            btn.dataset.title!;
+                        dialog.showModal();
+                    }),
+                );
+
+            dialog.addEventListener("click", (e) => {
+                if (e.target === dialog) dialog.close();
+            });
+        </script>
+    </div>
+</BaseLayout>

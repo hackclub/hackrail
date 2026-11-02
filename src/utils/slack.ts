@@ -150,3 +150,24 @@ export function PayoutDMBlocks(payout: {
     },
   ];
 }
+
+export function OrderUpdateDMBlocks(
+  order: Order,
+  action: "fulfilled" | "refunded",
+  reason: string,
+): any[] {
+  const headline =
+    action === "fulfilled"
+      ? `your order *#${order.id}* has been fulfilled :blobhaj_party:`
+      : `your order *#${order.id}* was refunded, ${order.totalPrice} tracks are back in your balance`;
+
+  return [
+    {
+      type: "section",
+      text: {
+        type: "mrkdwn",
+        text: `hey! ${headline}\n>${escapeMrkdwn(reason).replace(/\n/g, "\n>")}\ncheck it out at <https://rail.hackclub.com/station/orders>`,
+      },
+    },
+  ];
+}

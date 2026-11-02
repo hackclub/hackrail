@@ -1,0 +1,8 @@
+---
+import "./modal.css";
+const { id } = Astro.props;
+---
+
+<dialog id={id} class="modal-content">
+    <slot />
+</dialog>

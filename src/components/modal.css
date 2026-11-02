@@ -1,0 +1,13 @@
+.modal-content {
+    background-color: var(--bg);
+    color: var(--fg);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: none;
+    min-width: 300px;
+    max-width: 90vw;
+}
+
+.modal-content::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
