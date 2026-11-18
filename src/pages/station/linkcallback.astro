@@ -1,8 +1,9 @@
 ---
+import { eq } from "drizzle-orm";
+import { db } from "../../db";
+import { users } from "../../db/schema";
 import { GetUserFromCookies } from "../../utils/auth";
-import { upsertUser } from "../../utils/hackclub";
 import { HackatimeLogin } from "../../utils/hackatime";
-import { type User } from "../../db/schema";
 
 // we are LINKING this hackatime account
 
@@ -22,20 +23,16 @@ const tokenResult = await HackatimeLogin(code);
 
 if (!tokenResult.ok) {
     return Astro.redirect(`/error?code=auth_failed`);
-} else {
-    // save the token to the user db & enable hackatimeLinked
-    if (!tokenResult.token) {
-        return Astro.redirect(`/error?code=auth_failed&message=missing_token`);
-    }
-    const token = tokenResult.token;
-    const newUser: User = {
-        ...user,
-        hackatimeToken: token,
-        hackatimeLinked: true,
-    };
-
-    await upsertUser(newUser);
-
-    return Astro.redirect("/station/projects/create");
 }
+
+if (!tokenResult.token) {
+    return Astro.redirect(`/error?code=auth_failed&message=missing_token`);
+}
+
+db.update(users)
+    .set({ hackatimeToken: tokenResult.token, hackatimeLinked: true })
+    .where(eq(users.slackId, user.slackId))
+    .run();
+
+return Astro.redirect("/station/projects/create");
 ---

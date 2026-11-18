@@ -32,7 +32,7 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 
   await withdrawFromAri(project);
 
-  await db.delete(projects).where(eq(projects.id, Number(projectId)));
+  await db.delete(projects).where(eq(projects.id, project.id));
 
   return redirect("/station/home");
 };

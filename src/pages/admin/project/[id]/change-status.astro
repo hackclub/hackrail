@@ -6,6 +6,13 @@ import { GetProjectFromId } from "../../../../utils/projects";
 
 const { id } = Astro.params;
 
+if (Astro.request.method !== "POST") {
+    return new Response("Method not allowed", {
+        status: 405,
+        headers: { Allow: "POST" },
+    });
+}
+
 // get project from id
 var project = await GetProjectFromId(id || "");
 
@@ -19,10 +26,9 @@ if (!project) {
     return Astro.redirect("/admin");
 }
 
-// get status from query params
-const status = Astro.url.searchParams.get("status");
+const status = (await Astro.request.formData()).get("status");
 
-const intId = Number(Astro.params.id);
+const intId = project.id;
 
 switch (status) {
     case "unshipped":

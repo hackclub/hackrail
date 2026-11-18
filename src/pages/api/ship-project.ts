@@ -42,11 +42,11 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
   await db
     .update(projects)
     .set({ shipped: true, rejected: false })
-    .where(eq(projects.id, Number(projectId)));
+    .where(eq(projects.id, project.id));
 
   // create a review event
   await db.insert(reviewEvents).values({
-    projectId: Number(projectId),
+    projectId: project.id,
     reviewAuthorSlackId: null,
     type: "information",
     message: "Project shipped!",
@@ -56,7 +56,7 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
   // add it to the review table
 
   await db.insert(reviews).values({
-    projectId: Number(projectId),
+    projectId: project.id,
     done: false,
   });
 
@@ -95,7 +95,7 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
       await db
         .update(projects)
         .set({ ariSubmissionId: result.id })
-        .where(eq(projects.id, Number(projectId)));
+        .where(eq(projects.id, project.id));
     } catch (error) {
       if (error instanceof AriInputError) {
         console.error(

@@ -3,9 +3,11 @@ import { db } from "../db";
 import { projects, type Project } from "../db/schema";
 
 export async function GetProjectFromId(id: string): Promise<Project | null> {
-  const numericId = typeof id === "string" ? parseInt(id, 10) : id;
-
-  if (isNaN(numericId)) return null;
+  // strict: parseInt("1e1") is 1 but Number("1e1") is 10, so loose parsing let
+  // callers check ownership of one project and then write to another
+  if (!/^\d+$/.test(String(id))) return null;
+  const numericId = Number(id);
+  if (!Number.isSafeInteger(numericId)) return null;
 
   const result = db
     .select()

@@ -57,28 +57,24 @@ const missingForUnified = project.approved
                 }
             </h2>
             <p class="pre">toggle project status:</p>
-            <div class="buttons-group">
-                <a
-                    class="button fgbg"
-                    href={`/admin/project/${project.id}/change-status?status=unshipped`}
-                    >unshipped</a
+            <form
+                method="POST"
+                action={`/admin/project/${project.id}/change-status`}
+                class="buttons-group"
+            >
+                <button class="button fgbg" name="status" value="unshipped"
+                    >unshipped</button
                 >
-                <a
-                    class="button warnbg"
-                    href={`/admin/project/${project.id}/change-status?status=unreviewed`}
-                    >unreviewed</a
+                <button class="button warnbg" name="status" value="unreviewed"
+                    >unreviewed</button
                 >
-                <a
-                    class="button greenbg"
-                    href={`/admin/project/${project.id}/change-status?status=approved`}
-                    >accepted</a
+                <button class="button greenbg" name="status" value="approved"
+                    >accepted</button
                 >
-                <a
-                    class="button dangerbg"
-                    href={`/admin/project/${project.id}/change-status?status=rejected`}
-                    >rejected</a
+                <button class="button dangerbg" name="status" value="rejected"
+                    >rejected</button
                 >
-            </div>
+            </form>
         </div>
         <div class="project-header">
             <h1 class="project-title">
