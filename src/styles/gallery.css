@@ -1,0 +1,23 @@
+.gallery {
+    margin: 2rem;
+    margin-bottom: 4rem;
+}
+
+.gallery h1 {
+    font-size: 3rem;
+    margin: 0;
+}
+
+/* same as "total time" on home */
+.gallery-total {
+    font-size: 2rem;
+    font-style: italic;
+    margin: 0 0 1.5rem;
+    color: var(--green);
+}
+
+.gallery-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}

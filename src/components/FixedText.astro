@@ -11,8 +11,10 @@ const { text, limited } = Astro.props;
 
 {separateText(text).map((block: TextBlock) => (
     <span
-        class={block.isInBreakList ? "remove-font" : undefined}
-        class={limited ? "limited" : undefined}
+        class:list={[
+            block.isInBreakList && "remove-font",
+            limited && "limited",
+        ]}
     >
         {block.text}
     </span>

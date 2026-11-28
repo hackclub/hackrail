@@ -131,6 +131,8 @@ async function Login(code: string): Promise<Result<string>> {
         note: "",
         hackatimeLinked: false,
         hackatimeToken: "",
+        referralCode: "",
+        referredBy: "",
         createdAt: new Date(),
       };
 

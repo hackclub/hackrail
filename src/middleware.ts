@@ -10,19 +10,16 @@ import {
 } from "./utils/auth";
 
 const ADMIN_USERS = ["U05MKEZUY67", "U08RVF1BAN4"];
-const REVIEWER_USERS = ["U05MKEZUY67", "U080HHYN0JD, U08RVF1BAN4"];
 
-const PROTECTED_ROUTES: Record<string, "auth" | "admin" | "reviewer"> = {
+const PROTECTED_ROUTES: Record<string, "auth" | "admin"> = {
   "/admin": "admin",
   "/api/admin": "admin",
   "/station": "auth",
-  "/review": "reviewer",
-  "/api/review": "reviewer",
 };
 
 const EXEMPTED_ROUTES = [
   "/station/project/",
-  "/station/guide",
+  "/station/tiers",
   "/station/shop/",
   "/station/help",
 ];
@@ -97,17 +94,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return context.redirect("/403");
   }
 
-  if (level === "reviewer" && !isReviewer(verificationResponse.value.slackId)) {
-    return context.redirect("/403");
-  }
-
   return next();
 });
 
 export function isAdmin(slackId: string): boolean {
   return ADMIN_USERS.includes(slackId);
-}
-
-export function isReviewer(slackId: string): boolean {
-  return REVIEWER_USERS.includes(slackId);
 }

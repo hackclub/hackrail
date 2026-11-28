@@ -525,3 +525,87 @@ summary {
     margin-top: 0.5rem;
     font-style: italic;
 }
+
+.prizes {
+    margin: 0 5rem;
+    display: flex;
+    align-items: stretch;
+    gap: 2rem;
+}
+
+.prizes-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.prizes-title {
+    margin-bottom: 1.5rem;
+}
+
+.prizes-strip {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+}
+
+.faq-link {
+    color: var(--warn);
+    text-decoration: wavy underline;
+}
+
+@media (max-width: 768px) {
+    .prizes {
+        margin: 0 2rem;
+    }
+}
+
+/* landing h2 is 3rem, keep the shop cards at their normal title size */
+.prizes-strip .card-content h2 {
+    font-size: 1.5em;
+}
+
+/* same as the "suggest it!" card in the shop */
+.prizes-more {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 180px;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.prizes-more-container {
+    background-color: var(--bg-inset);
+    border-radius: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--fg);
+    transition: transform 0.2s ease-in-out;
+}
+
+.prizes-more-container > p {
+    text-align: center;
+}
+
+.prizes-more-big {
+    font-weight: 700;
+    font-size: 3rem;
+    margin: 0;
+}
+
+.prizes-more-container:hover {
+    transform: rotate(-5deg) scale(1.05);
+}
+
+/* the sign used to sit between these columns and spaced them out */
+@media (min-width: 769px) {
+    .expl-container {
+        gap: 8rem;
+    }
+
+    .expl-arrow-container {
+        margin-right: 2rem;
+    }
+}

@@ -1,0 +1,38 @@
+---
+import BaseLayout from "../../layouts/base.astro";
+import UserHeader from "../../components/UserHeader.astro";
+import FixedText from "../../components/FixedText.astro";
+import { GetUserFromCookies } from "../../utils/auth";
+import { TIERS } from "../../utils/tiers";
+import "../../styles/tiers.css";
+
+const user = await GetUserFromCookies(Astro.cookies);
+
+const tiers = [...TIERS].sort((a, b) => a.tier - b.tier);
+---
+
+<BaseLayout title="Tiers" hideFooter={false}>
+    <UserHeader user={user} />
+    <div class="page tiers-page">
+        <h1>Tiers</h1>
+
+        <div class="tiers-list">
+            {tiers.map((tier) => (
+                <div class="surface tiers-item">
+                    <div class="row ycentered spacebetween">
+                        <h2>tier {tier.tier}</h2>
+                        <span
+                            class={`tiers-rate ${tier.tier === 1 ? "greenbg" : "warnbg"}`}
+                        >
+                            {tier.rate} = / h
+                        </span>
+                    </div>
+                    <p>{tier.description}</p>
+                </div>
+            ))}
+        </div>
+        <p class="tiers-note">
+            <FixedText text="More questions? Ask in #hackrail!" />
+        </p>
+    </div>
+</BaseLayout>

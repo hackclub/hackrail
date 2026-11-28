@@ -34,5 +34,6 @@ db.update(users)
     .where(eq(users.slackId, user.slackId))
     .run();
 
-return Astro.redirect("/station/projects/create");
+// home shows the next onboarding step (installing the extension)
+return Astro.redirect("/station/home");
 ---

@@ -1,0 +1,108 @@
+/* vertical line map, like a train's list of stops */
+.itinerary {
+    margin-top: 1.3rem; /* matches the h1 margin above "your projects" */
+    padding: 1rem;
+    border-radius: 1rem;
+    background-color: var(--bg-elevated);
+    max-width: 480px;
+}
+
+.itinerary h2 {
+    margin: 0 0 0.75rem;
+}
+
+.line {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.stop {
+    position: relative;
+    display: flex;
+    gap: 0.75rem;
+    padding-bottom: 0.5rem;
+}
+
+.stop:last-child {
+    padding-bottom: 0;
+}
+
+/* track to the next stop */
+.stop:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 0.45rem;
+    top: 0.6rem;
+    width: 0.3rem;
+    height: 100%;
+    background-color: var(--border-strong);
+}
+
+.stop.done:not(:last-child)::after {
+    background-color: var(--green);
+}
+
+.stop-dot {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    box-sizing: border-box;
+    border: 0.25rem solid var(--border-strong);
+    background-color: var(--bg-elevated);
+}
+
+.stop.done .stop-dot {
+    border-color: var(--green);
+    background-color: var(--green);
+}
+
+.stop.current .stop-dot {
+    border-color: var(--warn);
+}
+
+.stop-body {
+    min-width: 0;
+}
+
+.stop-name {
+    color: var(--fg-muted);
+}
+
+.stop.done .stop-name {
+    color: var(--fg-subtle);
+}
+
+.stop.current .stop-name {
+    color: var(--warn);
+}
+
+.stop-body p {
+    margin: 0.25rem 0 0.5rem;
+}
+
+.stop-body ul {
+    margin: 0 0 0.5rem;
+    padding-left: 1.2rem;
+    color: var(--warn);
+}
+
+.stop-body .button {
+    margin-bottom: 0.25rem;
+}
+
+.stop-secondary {
+    margin-left: 0.75rem;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}

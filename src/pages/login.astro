@@ -7,6 +7,12 @@ const clientId = import.meta.env.PUBLIC_CLIENT_ID;
 const redirectURI = import.meta.env.PUBLIC_REDIRECT_URI;
 const oauthUrl = `https://auth.hackclub.com/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectURI}&response_type=code&scope=email+name+slack_id+verification_status+birthdate+address`;
 
+// ?refresh always goes through hack club auth, which re-fetches the
+// profile (verification, address) on the way back
+if (Astro.url.searchParams.has("refresh")) {
+    return Astro.redirect(oauthUrl);
+}
+
 if (Astro.cookies.has("hackrail_token")) {
     // user is logged in hmmmm
     // we should check their token ig?

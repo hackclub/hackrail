@@ -7,6 +7,11 @@ import UserHeader from "../../../components/UserHeader.astro";
 import { GetUserFromCookies } from "../../../utils/auth";
 import FixedText from "../../../components/FixedText.astro";
 import DiscountChip from "../../../components/DiscountChip.astro";
+import {
+    GetDiscountChipText,
+    GetOptionPrice,
+    GetReferralDiscount,
+} from "../../../utils/referrals";
 
 const shopItems = await getShopData();
 
@@ -27,28 +32,9 @@ const isGuest = !user;
 
 const balance = user?.balance || 0;
 
-var discount: boolean = false;
-var percentage: string = "";
-var discountEndDate: string = "";
-
-item.options.forEach((option) => {
-    shopItems.discounts?.forEach((discountItem) => {
-        if (discountItem["discount-parent-option-id"] === option.id) {
-            discount = true;
-            // make a new date object with unix discountItem.end and format it to a readable string
-            const endDate = new Date(parseInt(discountItem.end));
-            discountEndDate = endDate.toLocaleString("en-US", {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-                hour: "numeric",
-                minute: "numeric",
-                hour12: true,
-            });
-            percentage = discountItem.percentage.toString();
-        }
-    });
-});
+// referral discount only shows (and applies) on grants
+const referralDiscount = user ? GetReferralDiscount(user) : 0;
+const discountText = GetDiscountChipText(item, referralDiscount);
 
 // now we have the item :scheming:
 ---
@@ -64,7 +50,7 @@ item.options.forEach((option) => {
         <div class="shop-item-top">
             <div class="shop-item-image-container">
                 <img class="shop-item-image" src={item.image} alt={item.name} />
-                {discount && <DiscountChip percentage={percentage} />}
+                {discountText && <DiscountChip percentage={discountText} />}
             </div>
             {item["extended-description"] != "" && (
                 <div class="shop-item-extended surface">
@@ -77,10 +63,10 @@ item.options.forEach((option) => {
             <p class="shop-item-desc">
                 <FixedText text={item.description} />
             </p>
-            {discount && (
+            {discountText && (
                 <div class="surface dangerbg" style="margin-bottom:1rem;">
                     <FixedText
-                        text={percentage + " off until " + discountEndDate}
+                        text={discountText + " off thanks to referrals!"}
                     />
                 </div>
             )}
@@ -97,11 +83,12 @@ item.options.forEach((option) => {
                         <fieldset class="shop-item-options">
                             <legend>Select an option:</legend>
                             {item.options.map((option, index) => {
-                                const discount = shopItems.discounts?.find(
-                                    (d) =>
-                                        d["discount-parent-option-id"] ===
-                                        option.id,
+                                const finalPrice = GetOptionPrice(
+                                    item,
+                                    option,
+                                    referralDiscount,
                                 );
+                                const discounted = finalPrice < option.price;
 
                                 return (
                                     <div class="radio-option">
@@ -111,11 +98,11 @@ item.options.forEach((option) => {
                                             name="optionId"
                                             value={option.id}
                                             checked={index === 0}
-                                            data-price={option.price}
+                                            data-price={finalPrice}
                                             required
                                         />
                                         <label for={`option-${index}`}>
-                                            {discount ? (
+                                            {discounted ? (
                                                 <span class="option-name">
                                                     <FixedText
                                                         text={option.name}
@@ -128,9 +115,7 @@ item.options.forEach((option) => {
                                                         =
                                                     </span>{" "}
                                                     <span class="discounted-price">
-                                                        {discount[
-                                                            "new-price"
-                                                        ].toFixed(2)}{" "}
+                                                        {finalPrice.toFixed(2)}{" "}
                                                         =
                                                     </span>
                                                 </span>

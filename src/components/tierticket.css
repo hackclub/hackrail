@@ -1,0 +1,62 @@
+.tier-panel {
+    background-color: var(--bg-elevated);
+    border-radius: 1rem;
+    padding: 1rem;
+}
+
+.tier-panel h2 {
+    margin: 0 0 0.5rem;
+}
+
+.tier-panel-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tier-panel-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+}
+
+.tier-panel-row div {
+    display: flex;
+    flex-direction: column;
+}
+
+.tier-panel-name {
+    color: var(--fg-muted);
+    font-style: italic;
+}
+
+.tier-panel-row.mine .tier-panel-name {
+    color: var(--warn);
+}
+
+.tier-panel-chip {
+    flex-shrink: 0;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+    background-color: var(--bg-inset);
+    color: var(--fg);
+}
+
+.tier-panel-chip.top {
+    background-color: var(--green);
+    color: var(--bg);
+}
+
+/* the one train-ticket nod: a perforated tear line before the stub */
+.tier-panel-foot {
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 2px dashed var(--border-strong);
+}
+
+.tier-panel-foot p {
+    margin: 0 0 0.5rem;
+    color: var(--fg-muted);
+}

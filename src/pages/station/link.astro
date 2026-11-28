@@ -2,6 +2,9 @@
 import BaseLayout from "../../layouts/base.astro";
 import UserHeader from "../../components/UserHeader.astro";
 import { GetUserFromCookies } from "../../utils/auth";
+import { HACKATIME_SETUP_URL } from "../../utils/onboarding";
+import FixedText from "../../components/FixedText.astro";
+import "../../styles/link.css";
 
 // build oauth url
 const client_id = import.meta.env.PUBLIC_HACKATIME_CLIENT_ID;
@@ -12,21 +15,88 @@ const user = await GetUserFromCookies(Astro.cookies);
 if (!user) return Astro.redirect("/login");
 
 const oauthUrl = `https://hackatime.hackclub.com/oauth/authorize?client_id=${client_id}&redirect_uri=${redirect_uri}&response_type=code&scope=profile+read`;
+const linked = user.hackatimeLinked;
 ---
 
-<BaseLayout title="Link" hideFooter={true}>
+<BaseLayout title="Link Hackatime" hideFooter={true}>
     <UserHeader user={user} />
-    <div class="margin">
-        <div class="link-container">
-            <h1>Hackatime link required</h1>
-            <p>
-                we need access to your hackatime data before you can create
-                projects :0 <br /> (this will only be used to read time spent on
-                each project you select/list all of your projects!)
-            </p>
-            <a class="button" href={oauthUrl}>
-                link hackatime
-            </a>
-        </div>
+    <div class="link-page">
+        <h1 class="link-title">
+            {linked ? "hackatime is linked!" : "first, link hackatime"}
+        </h1>
+        <p class="link-lead">
+            hackatime is hack club's coding time tracker. it runs in your editor
+            and logs how long you work on each project. hackrail reads those
+            hours to know how many tracks = you earned.
+        </p>
+
+        <ol class="link-steps">
+            <li class={`link-step surface ${linked ? "done" : "current"}`}>
+                <span class="link-step-num">1</span>
+                <div>
+                    <h2>link your account</h2>
+                    <p>
+                        log in with hack club on hackatime and allow hackrail to
+                        read your projects. we only read the time spent on each
+                        project and your project list, nothing else.
+                    </p>
+                    {linked ? (
+                        <p class="link-ok">linked ✓</p>
+                    ) : (
+                        <a class="button big" href={oauthUrl}>
+                            link hackatime
+                        </a>
+                    )}
+                </div>
+            </li>
+
+            <li class={`link-step surface ${linked ? "current" : ""}`}>
+                <span class="link-step-num">2</span>
+                <div>
+                    <h2>install the extension</h2>
+                    <p>
+                        <strong>this is the step people miss.</strong> linking
+                        alone doesn't log anything: hackatime needs its plugin
+                        in your editor (vs code, jetbrains, vim, zed, …). the
+                        setup page detects your editor and gives you a one-line
+                        install for windows, mac or linux.
+                    </p>
+                    <a
+                        class="button"
+                        href={HACKATIME_SETUP_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        open hackatime setup …
+                    </a>
+                </div>
+            </li>
+
+            <li class="link-step surface">
+                <span class="link-step-num">3</span>
+                <div>
+                    <h2>code for a bit, then create a project</h2>
+                    <p>
+                        open your project folder and write some code. after a
+                        few minutes it shows up on hackatime, and you can pick
+                        it when you create your hackrail project.
+                    </p>
+                    {linked && (
+                        <div class="row gap link-actions">
+                            <a class="button" href="/station/projects/create">
+                                create a project
+                            </a>
+                            <a class="button fgbg" href="/station/home">
+                                back to the station
+                            </a>
+                        </div>
+                    )}
+                </div>
+            </li>
+        </ol>
+
+        <p class="link-help">
+            <FixedText text="stuck? ask in #hackrail on slack." />
+        </p>
     </div>
 </BaseLayout>

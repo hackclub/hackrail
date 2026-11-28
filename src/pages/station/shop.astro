@@ -9,9 +9,16 @@ import type { CardItem } from "../../components/MultipurposeCard.astro";
 import DiscountChip from "../../components/DiscountChip.astro";
 // load shop items
 import { getShopData } from "../../utils/shop";
+import {
+    GetDiscountChipText,
+    GetPriceChipText,
+    GetReferralDiscount,
+} from "../../utils/referrals";
 const shopItems = await getShopData();
 
 const user = await GetUserFromCookies(Astro.cookies);
+// referral discount shows on grants (chip + price)
+const referralDiscount = user ? GetReferralDiscount(user) : 0;
 
 // cookie error
 const error = Astro.cookies.get("flash_error")?.value;
@@ -26,7 +33,7 @@ const success = Astro.url.searchParams.get("success");
     {success && (
         <div
             class="surface greenbg"
-            style="width: 100%; border-radius: 0; padding: 1rem;"
+            style="width: 100%; box-sizing: border-box; border-radius: 0; padding: 1rem;"
         >
             <p>We got your order!</p>
         </div>
@@ -34,7 +41,7 @@ const success = Astro.url.searchParams.get("success");
     {error && (
         <div
             class="surface dangerbg"
-            style="width: 100%; border-radius: 0; padding: 1rem;"
+            style="width: 100%; box-sizing: border-box; border-radius: 0; padding: 1rem;"
         >
             <p>{error}</p>
         </div>
@@ -82,55 +89,34 @@ const success = Astro.url.searchParams.get("success");
                     real stuff. <br />
                     you earn between 8 to 12 tracks for every hour you spend on
                     your projects! (check the{" "}
-                    <a class="inline-link" href="/station/help">
-                        guide
+                    <a class="inline-link" href="/station/tiers">
+                        tiers page
                     </a>{" "}
-                    for info on tiers)
+                    for more info)
                 </p>
             </div>
 
             <div class="shop-items">
                 {shopItems.items.map((item) => {
-                    var priceText = (item.options[0]?.price ?? 0) + " =";
-                    if (item.options.length > 1) {
-                        priceText = "from " + priceText;
-                    }
-                    var discount: boolean = false;
-                    var discountPercentage: string = "0";
-                    item.options.forEach((option) => {
-                        if (
-                            shopItems.discounts?.find(
-                                (d) =>
-                                    d["discount-parent-option-id"] ===
-                                    option.id,
-                            )
-                        ) {
-                            discount = true;
-                            discountPercentage = shopItems.discounts
-                                ?.find(
-                                    (d) =>
-                                        d["discount-parent-option-id"] ===
-                                        option.id,
-                                )
-                                ?.percentage.toString() as string;
-                        }
-                    });
-
+                    const discountText = GetDiscountChipText(
+                        item,
+                        referralDiscount,
+                    );
                     const cardItem: CardItem = {
                         id: item.id,
                         name: item.name,
                         description: item.description,
                         imageUrl: item.image,
                         chip: true,
-                        chipText: priceText,
+                        chipText: GetPriceChipText(item, referralDiscount),
                         itemLink: `/station/shop/${item.id}`,
                     };
-                    if (!discount) {
+                    if (!discountText) {
                         return <MultiPurposeCard item={cardItem} />;
                     } else {
                         return (
                             <MultiPurposeCard item={cardItem}>
-                                <DiscountChip percentage={discountPercentage} />
+                                <DiscountChip percentage={discountText} />
                             </MultiPurposeCard>
                         );
                     }

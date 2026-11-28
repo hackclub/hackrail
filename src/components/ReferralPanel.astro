@@ -1,0 +1,62 @@
+---
+import "./referralpanel.css";
+import FixedText from "./FixedText.astro";
+import type { User } from "../db/schema";
+import {
+    CanEnterReferralCode,
+    FRIEND_DISCOUNT,
+    GetOrCreateReferralCode,
+    GetReferralDiscount,
+    MIN_APPROVED_HOURS,
+    REFERRER_DISCOUNT,
+} from "../utils/referrals";
+
+const { user }: { user: User } = Astro.props;
+
+const code = GetOrCreateReferralCode(user);
+const discount = GetReferralDiscount(user);
+const canEnter = CanEnterReferralCode(user);
+---
+
+<aside class="referral-panel">
+    <h2>referrals</h2>
+    <p class="referral-label">your code</p>
+    <p class="referral-code">{code}</p>
+
+    {
+        discount > 0 ? (
+            <p class="referral-status">
+                <FixedText
+                    text={`you get ${Math.round(discount * 100)}% off grants!`}
+                />
+            </p>
+        ) : (
+            <p class="referral-muted">
+                <FixedText
+                    text={`when a friend gets a ${MIN_APPROVED_HOURS}h+ project approved, you get ${Math.round(REFERRER_DISCOUNT * 100)}% off grants and they get ${Math.round(FRIEND_DISCOUNT * 100)}%.`}
+                />
+            </p>
+        )
+    }
+
+    {
+        canEnter && (
+            <form method="POST" action="/api/referral" class="referral-form">
+                <label for="referral-code-input">who invited you?</label>
+                <div class="row smolgap">
+                    <input
+                        id="referral-code-input"
+                        name="code"
+                        placeholder="code"
+                        maxlength="12"
+                        autocomplete="off"
+                        required
+                    />
+                    <button class="button" type="submit">
+                        add
+                    </button>
+                </div>
+            </form>
+        )
+    }
+</aside>

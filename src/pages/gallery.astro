@@ -1,0 +1,65 @@
+---
+// DRAFT: not linked from anywhere yet
+import { desc, eq } from "drizzle-orm";
+import BaseLayout from "../layouts/base.astro";
+import UserHeader from "../components/UserHeader.astro";
+import MultiPurposeCard from "../components/MultipurposeCard.astro";
+import type { CardItem } from "../components/MultipurposeCard.astro";
+import { db } from "../db";
+import { payouts, projects } from "../db/schema";
+import { GetUserFromCookies } from "../utils/auth";
+import "../styles/gallery.css";
+
+const user = await GetUserFromCookies(Astro.cookies);
+
+// approved projects, newest first, with the hours they were paid for
+const rows = db
+    .select({ project: projects, hours: payouts.hours, tier: payouts.tier })
+    .from(projects)
+    .leftJoin(payouts, eq(payouts.projectId, projects.id))
+    .where(eq(projects.approved, true))
+    .orderBy(desc(projects.createdAt))
+    .all();
+
+const totalHours = Math.round(
+    rows.reduce((sum, row) => sum + (row.hours ?? 0), 0),
+);
+
+const cards: CardItem[] = rows.map(({ project, hours, tier }) => ({
+    id: project.id.toString(),
+    name: project.projectName,
+    description: project.projectDescription,
+    imageUrl: project.projectScreenshot || "",
+    chip: hours != null,
+    chipText: hours != null ? `${Math.round(hours * 10) / 10}h` : "",
+    itemLink: `/station/project/${project.id}`,
+    secondChip: tier != null,
+    secondChipText: tier != null ? `tier ${tier}` : "",
+    // no "success" bg class exists, so tier 1 falls back to the green chip
+    secondChipColor: tier === 1 ? "success" : "warn",
+}));
+---
+
+<BaseLayout title="Gallery" hideFooter={false}>
+    <UserHeader user={user} />
+    <div class="page gallery">
+        <h1>Gallery</h1>
+        {cards.length > 0 && (
+            <p class="gallery-total">
+                {cards.length} project{cards.length === 1 ? "" : "s"} shipped ·{" "}
+                {totalHours}h
+            </p>
+        )}
+        {cards.length === 0 ? (
+            <div class="surface fgbg">
+                <p>no approved projects yet!</p>
+            </div>
+        ) : (
+            <div class="gallery-grid">
+                {cards.map((card) => (
+                    <MultiPurposeCard item={card} />
+                ))}
+            </div>
+        )}
+    </div>
+</BaseLayout>

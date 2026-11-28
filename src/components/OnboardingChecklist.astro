@@ -1,0 +1,74 @@
+---
+import "./onboarding.css";
+import type { OnboardingStep } from "../utils/onboarding";
+
+const { steps }: { steps: OnboardingStep[] } = Astro.props;
+
+const currentIndex = steps.findIndex((s) => !s.done);
+---
+
+{currentIndex !== -1 && (
+    <section class="itinerary" aria-labelledby="itinerary-title">
+        <h2 id="itinerary-title">getting started</h2>
+
+        <ol class="line">
+            {steps.map((step, i) => {
+                const state = step.done
+                    ? "done"
+                    : i === currentIndex
+                      ? "current"
+                      : "todo";
+                return (
+                    <li
+                        class={`stop ${state}`}
+                        aria-current={state === "current" ? "step" : undefined}
+                    >
+                        <span class="stop-dot" aria-hidden="true"></span>
+                        <div class="stop-body">
+                            <span class="stop-name">
+                                {step.title}
+                                {step.done && (
+                                    <span class="sr-only"> (done)</span>
+                                )}
+                            </span>
+                            {state === "current" && (
+                                <>
+                                    <p>{step.description}</p>
+                                    {step.details && step.details.length > 0 && (
+                                        <ul>
+                                            {step.details.map((d) => (
+                                                <li>{d}</li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                    {step.action && (
+                                        <a
+                                            class="button"
+                                            href={step.action.href}
+                                            {...(step.action.external
+                                                ? {
+                                                      target: "_blank",
+                                                      rel: "noopener noreferrer",
+                                                  }
+                                                : {})}
+                                        >
+                                            {step.action.label}
+                                        </a>
+                                    )}
+                                    {step.secondaryAction && (
+                                        <a
+                                            class="inline-link stop-secondary"
+                                            href={step.secondaryAction.href}
+                                        >
+                                            {step.secondaryAction.label}
+                                        </a>
+                                    )}
+                                </>
+                            )}
+                        </div>
+                    </li>
+                );
+            })}
+        </ol>
+    </section>
+)}

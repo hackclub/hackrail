@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { GetUserFromCookies } from "../../utils/auth";
 import { getShopData } from "../../utils/shop";
+import { GetOptionPrice, GetReferralDiscount } from "../../utils/referrals";
 import { orders, users } from "../../db/schema";
 import { db } from "../../db";
 import { and, eq, gte, sql } from "drizzle-orm";
@@ -29,21 +30,15 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
     return redirect("/station/shop");
   }
 
+  // referral discount (grants only)
+  const referralDiscount = GetReferralDiscount(user);
   var price = 0;
   if (
     !shopData.items.some((item) => {
       if (item.id === itemId) {
         const option = item.options.find((opt) => opt.id === optionId);
         if (option) {
-          price = option.price;
-          // check if theres a discount running
-          if (shopData.discounts) {
-            price =
-              shopData.discounts.find(
-                (discount) =>
-                  discount["discount-parent-option-id"] === optionId,
-              )?.["new-price"] || price;
-          }
+          price = GetOptionPrice(item, option, referralDiscount);
           return true;
         }
       }

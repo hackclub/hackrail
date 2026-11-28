@@ -31,6 +31,11 @@ export const users = sqliteTable("users", {
   // state
   avatar: text("avatar").notNull(), // only used on website
   note: text("note").notNull().default(""),
+
+  // referrals: own code to share ("" until first shown), and the slack id of
+  // whoever referred this user ("" if nobody)
+  referralCode: text("referral_code").notNull().default(""),
+  referredBy: text("referred_by").notNull().default(""),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),

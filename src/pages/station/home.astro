@@ -5,6 +5,16 @@ import "../../styles/home.css";
 import { GetUserFromCookies } from "../../utils/auth.ts";
 import { GetProjectsForUser } from "../../utils/misc.ts";
 import { GetProjectTimes } from "../../utils/hackatime";
+import OnboardingChecklist from "../../components/OnboardingChecklist.astro";
+import { GetOnboardingSteps } from "../../utils/onboarding";
+import TierTicket from "../../components/TierTicket.astro";
+import ReferralPanel from "../../components/ReferralPanel.astro";
+import { GetPayoutsForUser } from "../../utils/payouts";
+import {
+    GetDiscountChipText,
+    GetPriceChipText,
+    GetReferralDiscount,
+} from "../../utils/referrals";
 import { formatSeconds } from "../../utils/time";
 import type { Project } from "../../db/schema";
 import UserHeader from "../../components/UserHeader.astro";
@@ -53,6 +63,27 @@ for (const project of projects) {
     projectTimeSpent[project.id] = formatSeconds(timeSpent);
 }
 
+const onboardingSteps = GetOnboardingSteps({
+    user,
+    projects,
+    projectSeconds: new Map(
+        projects.map((p) => [p.id, projectTimes.get(p.id)?.total ?? 0]),
+    ),
+});
+// ?onboarding=preview shows the checklist as a brand new user would see it
+const previewOnboarding =
+    Astro.url.searchParams.get("onboarding") === "preview";
+const shownSteps = previewOnboarding
+    ? onboardingSteps.map((step) => ({ ...step, done: false, details: [] }))
+    : onboardingSteps;
+
+// best (lowest number) tier this user has been paid at, for the ticket
+const paidTiers = GetPayoutsForUser(user.slackId).map((p) => p.tier);
+const bestTier = paidTiers.length ? Math.min(...paidTiers) : null;
+
+// referral discount shows on the featured grants
+const referralDiscount = GetReferralDiscount(user);
+
 // load shop items
 import { getShopData } from "../../utils/shop";
 const shopItems = await getShopData();
@@ -64,7 +95,7 @@ import MultiPurposeCard from "../../components/MultipurposeCard.astro";
     {error && (
         <div
             class="surface dangerbg"
-            style="width: 100%; border-radius: 0; padding: 1rem; margin-bottom: 1rem;"
+            style="width: 100%; box-sizing: border-box; border-radius: 0; padding: 1rem; margin-bottom: 1rem;"
         >
             <p>{error}</p>
         </div>
@@ -72,164 +103,140 @@ import MultiPurposeCard from "../../components/MultipurposeCard.astro";
 
     <UserHeader user={user} />
 
-    <div class="page">
-        <div class="time">
-            <h1 class="time-title">
-                {totalTimeSpent === 0
-                    ? "no hours logged yet ª"
-                    : `total time: ${formatSeconds(totalTimeSpent)}`}
-            </h1>
-            <div class="progressbar">
-                <div
-                    class="progressbar-fill unshipped"
-                    style={`width: ${
-                        totalTimeSpent > 0
-                            ? (totalTimeUnshipped / totalTimeSpent) * 100
-                            : 0
-                    }%`}
-                ></div>
-                <div
-                    class="progressbar-fill unreviewed"
-                    style={`width: ${
-                        totalTimeSpent > 0
-                            ? (totalTimeUnreviewed / totalTimeSpent) * 100
-                            : 0
-                    }%`}
-                ></div>
-                <div
-                    class="progressbar-fill approved"
-                    style={`width: ${
-                        totalTimeSpent > 0
-                            ? (totalTimeApproved / totalTimeSpent) * 100
-                            : 0
-                    }%`}
-                ></div>
-                <div
-                    class="progressbar-fill rejected"
-                    style={`width: ${
-                        totalTimeSpent > 0
-                            ? (totalTimeRejected / totalTimeSpent) * 100
-                            : 0
-                    }%`}
-                ></div>
-            </div>
-            <div class="progressbar-labels">
-                <div class="color-box unshipped"></div>
-                <span>unshipped</span>
-                <div class="color-box unreviewed"></div>
-                <span>in review</span>
-                <div class="color-box approved"></div>
-                <span>approved</span>
-                <div class="color-box rejected"></div>
-                <span>rejected</span>
-            </div>
-        </div>
-        <div class="projects">
-            <div class="row ycentered gap">
-                <h1>your projects</h1>
-                <a class="button" href="/station/projects/create">
-                    @
-                </a>
-                <a class="guides-link" href="/station/help">
-                    <p class="guides">you don't know what to build?</p>
-                    <span class="arrow">…</span>
-                </a>
-            </div>
-            {projects.length === 0 && (
-                <div class="surface warnbg">
-                    <p>
-                        you have no projects yet! click the @ button to create
-                        one.
-                    </p>
+    <div class="page home-layout">
+        <div class="home-main">
+            <div class="time">
+                <h1 class="time-title">
+                    {totalTimeSpent === 0
+                        ? "no hours logged yet ª"
+                        : `total time: ${formatSeconds(totalTimeSpent)}`}
+                </h1>
+                <div class="progressbar">
+                    <div
+                        class="progressbar-fill unshipped"
+                        style={`width: ${
+                            totalTimeSpent > 0
+                                ? (totalTimeUnshipped / totalTimeSpent) * 100
+                                : 0
+                        }%`}
+                    ></div>
+                    <div
+                        class="progressbar-fill unreviewed"
+                        style={`width: ${
+                            totalTimeSpent > 0
+                                ? (totalTimeUnreviewed / totalTimeSpent) * 100
+                                : 0
+                        }%`}
+                    ></div>
+                    <div
+                        class="progressbar-fill approved"
+                        style={`width: ${
+                            totalTimeSpent > 0
+                                ? (totalTimeApproved / totalTimeSpent) * 100
+                                : 0
+                        }%`}
+                    ></div>
+                    <div
+                        class="progressbar-fill rejected"
+                        style={`width: ${
+                            totalTimeSpent > 0
+                                ? (totalTimeRejected / totalTimeSpent) * 100
+                                : 0
+                        }%`}
+                    ></div>
                 </div>
-            )}
-
-            <div class="row gap project-strip">
-                {projects.map((project: Project) => {
-                    const status = GetProjectStatus(project);
-                    const projectCard: CardItem = {
-                        id: project.id.toString(),
-                        name: project.projectName,
-                        description: project.projectDescription,
-                        imageUrl: project.projectScreenshot || "",
-                        chip: true,
-                        chipText: projectTimeSpent[project.id] || "0h 0m",
-                        itemLink: `/station/project/${project.id}`,
-                        secondChip: status !== "unshipped",
-                        secondChipText: status,
-                        secondChipColor:
-                            status === "approved"
-                                ? "success"
-                                : status === "rejected"
-                                  ? "danger"
-                                  : status === "in review"
-                                    ? "warn"
-                                    : "primary",
-                    };
-                    return <MultiPurposeCard item={projectCard} />;
-                })}
+                <div class="progressbar-labels">
+                    <div class="color-box unshipped"></div>
+                    <span>unshipped</span>
+                    <div class="color-box unreviewed"></div>
+                    <span>in review</span>
+                    <div class="color-box approved"></div>
+                    <span>approved</span>
+                    <div class="color-box rejected"></div>
+                    <span>rejected</span>
+                </div>
             </div>
-        </div>
-        <div class="shop">
-            <div class="row ycentered gap">
-                <h1>featured shop items \[</h1>
-                <a class="button" href="/station/shop">
-                    view all
-                </a>
+            <OnboardingChecklist steps={shownSteps} />
+            <div class="projects">
+                <div class="row ycentered gap">
+                    <h1>your projects</h1>
+                    <a class="button" href="/station/projects/create">
+                        @
+                    </a>
+                </div>
+                {projects.length === 0 && (
+                    <div class="surface warnbg">
+                        <p>
+                            you have no projects yet! click the @ button to create
+                            one{!user.hackatimeLinked && " (you'll link hackatime first)"}.
+                        </p>
+                    </div>
+                )}
+
+                <div class="row gap project-strip">
+                    {projects.map((project: Project) => {
+                        const status = GetProjectStatus(project);
+                        const projectCard: CardItem = {
+                            id: project.id.toString(),
+                            name: project.projectName,
+                            description: project.projectDescription,
+                            imageUrl: project.projectScreenshot || "",
+                            chip: true,
+                            chipText: projectTimeSpent[project.id] || "0h 0m",
+                            itemLink: `/station/project/${project.id}`,
+                            secondChip: status !== "unshipped",
+                            secondChipText: status,
+                            secondChipColor:
+                                status === "approved"
+                                    ? "success"
+                                    : status === "rejected"
+                                      ? "danger"
+                                      : status === "in review"
+                                        ? "warn"
+                                        : "primary",
+                        };
+                        return <MultiPurposeCard item={projectCard} />;
+                    })}
+                </div>
             </div>
-            <div class="row gap project-strip">
-                {shopItems.items.map((item) => {
-                    // check if theres a discount
-                    var discount: boolean = false;
-                    var discountPercentage: string = "0";
-                    item.options.forEach((option) => {
-                        if (
-                            shopItems.discounts?.find(
-                                (d) =>
-                                    d["discount-parent-option-id"] ===
-                                    option.id,
-                            )
-                        ) {
-                            discount = true;
-                            discountPercentage = shopItems.discounts
-                                ?.find(
-                                    (d) =>
-                                        d["discount-parent-option-id"] ===
-                                        option.id,
-                                )
-                                ?.percentage.toString() as string;
-                        }
-                    });
-
-                    if (item.featured) {
-                        var priceText = (item.options[0]?.price ?? 0) + " =";
-                        if (item.options.length > 1) {
-                            priceText = "from " + priceText;
-                        }
-
+            <div class="shop">
+                <div class="row ycentered gap">
+                    <h1>featured shop items \[</h1>
+                    <a class="button" href="/station/shop">
+                        view all
+                    </a>
+                </div>
+                <div class="row gap project-strip">
+                    {shopItems.items.map((item) => {
+                        if (!item.featured) return null;
+                        const discountText = GetDiscountChipText(
+                            item,
+                            referralDiscount,
+                        );
                         const cardItem: CardItem = {
                             id: item.id,
                             name: item.name,
                             description: item.description,
                             imageUrl: item.image,
                             chip: true,
-                            chipText: priceText,
+                            chipText: GetPriceChipText(item, referralDiscount),
                             itemLink: `/station/shop/${item.id}`,
                         };
-                        if (!discount) {
+                        if (!discountText) {
                             return <MultiPurposeCard item={cardItem} />;
-                        } else {
-                            return (
-                                <MultiPurposeCard item={cardItem}>
-                                    <DiscountChip
-                                        percentage={discountPercentage}
-                                    />
-                                </MultiPurposeCard>
-                            );
                         }
-                    }
-                })}
+                        return (
+                            <MultiPurposeCard item={cardItem}>
+                                <DiscountChip percentage={discountText} />
+                            </MultiPurposeCard>
+                        );
+                    })}
+                </div>
             </div>
+        </div>
+        <div class="home-side">
+            <TierTicket bestTier={bestTier} />
+            <ReferralPanel user={user} />
         </div>
     </div>
 </BaseLayout>

@@ -1,12 +1,12 @@
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "../db";
 import { payouts, reviewEvents } from "../db/schema";
+import { TIERS as BASE_TIERS } from "./tiers";
 
-export const TIERS = [
-  { tier: 1, rate: 12, description: "open data & polished, or very unique" },
-  { tier: 2, rate: 10, description: "open data OR polished" },
-  { tier: 3, rate: 8, description: "simple, no open data" },
-];
+// rates live in tiers.ts so the site and payouts can't disagree
+export const TIERS = [...BASE_TIERS]
+  .sort((a, b) => a.tier - b.tier)
+  .map((t) => ({ tier: t.tier, rate: t.rate, description: t.short }));
 
 export function GetTier(tier: number) {
   return TIERS.find((t) => t.tier === tier) ?? null;
@@ -21,6 +21,14 @@ export function GetPayoutForProject(projectId: number) {
     db.select().from(payouts).where(eq(payouts.projectId, projectId)).get() ??
     null
   );
+}
+
+export function GetPayoutsForUser(slackId: string) {
+  return db
+    .select()
+    .from(payouts)
+    .where(eq(payouts.recipientSlackId, slackId))
+    .all();
 }
 
 export function GetAllPayouts() {

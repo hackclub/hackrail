@@ -1,0 +1,45 @@
+.tiers-page {
+    margin: 2rem;
+    margin-bottom: 4rem;
+}
+
+.tiers-page h1 {
+    font-size: 3rem;
+    margin: 0;
+}
+
+.tiers-intro {
+    color: var(--fg-muted);
+    max-width: 600px;
+}
+
+.tiers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 600px;
+}
+
+.tiers-item {
+    width: auto;
+}
+
+.tiers-item h2 {
+    margin: 0;
+}
+
+.tiers-item p {
+    margin-top: 0.5rem;
+    color: var(--fg-muted);
+}
+
+.tiers-rate {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+    white-space: nowrap;
+}
+
+.tiers-note {
+    margin-top: 2rem;
+    color: var(--fg-muted);
+}

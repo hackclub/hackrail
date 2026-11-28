@@ -1,0 +1,38 @@
+---
+import "./tierticket.css";
+import { TIERS } from "../utils/tiers";
+
+// bestTier: lowest tier number the user has been paid at, null if none yet
+const { bestTier }: { bestTier: number | null } = Astro.props;
+
+const tiers = [...TIERS].sort((a, b) => a.tier - b.tier);
+---
+
+<aside class="tier-panel" aria-labelledby="tier-panel-title">
+    <h2 id="tier-panel-title">tiers</h2>
+
+    <ul class="tier-panel-list">
+        {tiers.map((tier) => (
+            <li
+                class={`tier-panel-row ${bestTier === tier.tier ? "mine" : ""}`}
+                title={tier.description}
+            >
+                <div>
+                    <span>tier {tier.tier}</span>
+                    <span class="tier-panel-name">{tier.name}</span>
+                </div>
+                <span class={`tier-panel-chip ${tier.tier === 1 ? "top" : ""}`}>
+                    {tier.rate} =/h
+                </span>
+            </li>
+        ))}
+    </ul>
+
+    <div class="tier-panel-foot">
+        {bestTier && <p>your best: tier {bestTier}</p>}
+        <a class="guides-link" href="/station/tiers">
+            <span class="guides">more information on tiers</span>
+            <span class="arrow">…</span>
+        </a>
+    </div>
+</aside>

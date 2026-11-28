@@ -25,17 +25,9 @@ export interface SheetOption {
   price: number;
 }
 
-export interface SheetDiscount {
-  discountParentOptionId: string;
-  discountPercentage: string; // only used to display
-  discountNewPrice: number; // used to calculate the new price
-  discountEnd: string;
-}
-
 export interface SheetShopData {
   items: SheetItem[];
   options: SheetOption[];
-  discounts?: SheetDiscount[];
 }
 
 export interface ShopOption {
@@ -56,16 +48,8 @@ export interface ShopItem {
   category?: string;
 }
 
-export interface ShopDiscount {
-  "discount-parent-option-id": string;
-  percentage: string;
-  "new-price": number;
-  end: string;
-}
-
 export type ShopData = {
   items: ShopItem[];
-  discounts?: ShopDiscount[];
 };
 
 export function parseCsv(text: string): string[][] {
@@ -167,14 +151,8 @@ export async function fetchSheetData(): Promise<SheetShopData> {
   const optionNameIdx = col("option-name");
   const optionPriceIdx = col("option-price");
 
-  const discountParentOptionIdIdx = col("discount-option-id");
-  const discountPercentageIdx = col("discount-percentage");
-  const discountNewPriceIdx = col("discount-new-price");
-  const discountEndIdx = col("discount-end");
-
   const items: SheetItem[] = [];
   const options: SheetOption[] = [];
-  const discounts: SheetDiscount[] = [];
 
   for (const r of rows.slice(headerIdx + 1)) {
     if (r.every((cell) => !cell?.trim())) break;
@@ -203,23 +181,11 @@ export async function fetchSheetData(): Promise<SheetShopData> {
         price: parseInt((r[optionPriceIdx] ?? "").trim(), 10) || 0,
       });
     }
-
-    const discountParentOptionId = (r[discountParentOptionIdIdx] ?? "").trim();
-    if (discountParentOptionId) {
-      discounts.push({
-        discountParentOptionId,
-        discountPercentage: (r[discountPercentageIdx] ?? "").trim(),
-        discountNewPrice:
-          parseInt((r[discountNewPriceIdx] ?? "").trim(), 10) || 0,
-        discountEnd: (r[discountEndIdx] ?? "").trim(),
-      });
-    }
   }
 
   return {
     items,
     options,
-    discounts: discounts.length > 0 ? discounts : undefined,
   };
 }
 
@@ -256,16 +222,8 @@ export function sheetToShopData(data: SheetShopData): ShopData {
     ];
   });
 
-  const discounts: ShopDiscount[] | undefined = data.discounts?.map((d) => ({
-    "discount-parent-option-id": d.discountParentOptionId,
-    percentage: d.discountPercentage,
-    "new-price": d.discountNewPrice,
-    end: ParseGoogleSheetsDateTime(d.discountEnd)?.toString() ?? d.discountEnd,
-  }));
-
   return {
     items,
-    discounts,
   };
 }
 
@@ -278,7 +236,7 @@ export async function syncShopFromSheets(): Promise<ShopData> {
     "utf-8",
   );
   console.log(
-    `[shop] updated ${data.items.length} items and ${data.discounts?.length ?? 0} discounts from sheets`,
+    `[shop] updated ${data.items.length} items from sheets`,
   );
   return data;
 }
@@ -295,36 +253,4 @@ export async function getShopData(): Promise<ShopData> {
     }
     throw err;
   }
-}
-
-export function ParseGoogleSheetsDateTime(dateStr: string): number | null {
-  if (!dateStr || typeof dateStr !== "string") return null;
-
-  const parts = dateStr
-    .trim()
-    .split(/[- :\/]/)
-    .filter(Boolean);
-
-  if (parts.length >= 3) {
-    const numbers = parts.map(Number);
-    if (numbers.some(isNaN)) return null;
-
-    let year: number, month: number, day: number;
-
-    if (parts[0].length === 4) {
-      [year, month, day] = numbers;
-    } else {
-      [month, day, year] = numbers;
-    }
-
-    const hour = numbers[3] ?? 0;
-    const minute = numbers[4] ?? 0;
-    const second = numbers[5] ?? 0;
-
-    const utcTimestamp = Date.UTC(year, month - 1, day, hour, minute, second);
-
-    return isNaN(utcTimestamp) ? null : utcTimestamp;
-  }
-
-  return null;
 }

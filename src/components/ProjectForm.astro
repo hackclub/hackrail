@@ -33,19 +33,7 @@ const toDateInput = (date: Date) => date.toISOString().slice(0, 10);
         {project ? (
             <h1>edit project †</h1>
         ) : (
-            <>
-                <h1>Create a new project †</h1>
-                <a
-                    style="width: 100%; min-width: min(600px, 100%)"
-                    class="guides-link"
-                    href="/station/help"
-                >
-                    <p style class="guides">
-                        need some inspiration?
-                    </p>
-                    <span class="arrow">…</span>
-                </a>
-            </>
+            <h1>Create a new project †</h1>
         )}
         <form
             method="POST"
