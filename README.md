@@ -2,7 +2,7 @@
 
 hackrail is a ysws (you ship we ship) where you get train travel related prizes for every hour you ship on a project that uses open rail data!\
 this repo contains the code for the website where everything happens. \
-tech used: sqlite, drizzle,astro, html/js/css!
+tech used: sqlite, drizzle, astro, html/js/css!
 
 ## running & building
 
@@ -23,7 +23,6 @@ CLIENT_SECRET=
 PUBLIC_CLIENT_ID=
 PUBLIC_REDIRECT_URI=
 PUBLIC_HACKATIME_CLIENT_ID=
-CLIENT_SECRET=
 CDN_API_KEY=
 PUBLIC_HACKATIME_REDIRECT_URI=
 ```

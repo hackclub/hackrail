@@ -239,7 +239,7 @@ const playableUrl = SafeUrl(project.projectPlayableUrl);
                     )}
 
                 <div class="project-time">
-                    <p class="time-value">[ {formatSeconds(totalTimeSpent)}</p>
+                    <p class="time-value">[ {totalTimeSpent === 0 ? "start working on your project!" : formatSeconds(totalTimeSpent)}</p>
                 </div>
                 <div class="project-author">
                     <p class="pre author-header">made by:</p>
