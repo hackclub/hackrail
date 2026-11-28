@@ -3,7 +3,11 @@ import { Image } from "astro:assets";
 import BaseLayout from "../../layouts/base.astro";
 import "../../styles/home.css";
 import { GetUserFromCookies } from "../../utils/auth.ts";
-import { GetProjectsForUser } from "../../utils/misc.ts";
+import {
+    GetProjectsForUser,
+    GetShippedProjects,
+    type GalleryProject,
+} from "../../utils/misc.ts";
 import { GetProjectTimes } from "../../utils/hackatime";
 import { formatSeconds } from "../../utils/time";
 import type { Project } from "../../db/schema";
@@ -26,6 +30,8 @@ if (!user) {
 const projects = await GetProjectsForUser(user.slackId);
 // updates only count the time after the update started
 const projectTimes = await GetProjectTimes(user.slackId, projects);
+
+const gallery = await GetShippedProjects();
 
 // map of project id to time spent (str)
 var projectTimeSpent: { [key: string]: string } = {};
@@ -228,6 +234,26 @@ import MultiPurposeCard from "../../components/MultipurposeCard.astro";
                             );
                         }
                     }
+                })}
+            </div>
+        </div>
+        <div class="projects">
+            <div class="row ycentered gap">
+                <h1>project gallery ∞</h1>
+            </div>
+
+            <div class="row gap project-strip">
+                {gallery.map((project: GalleryProject) => {
+                    const projectCard: CardItem = {
+                        id: project.id.toString(),
+                        name: project.projectName,
+                        description: project.projectDescription,
+                        imageUrl: project.projectScreenshot || "",
+                        chip: true,
+                        chipText: `${Math.floor(project.hoursSpent)}h ${Math.round((project.hoursSpent % 1) * 60)}m` || "0h 0m",
+                        itemLink: `/station/project/${project.id}`,
+                    };
+                    return <MultiPurposeCard item={projectCard} />;
                 })}
             </div>
         </div>
